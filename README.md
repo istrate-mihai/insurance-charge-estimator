@@ -3,7 +3,7 @@
 A regression model that predicts annual medical insurance charges from
 patient attributes, served through a FastAPI backend with a small web UI.
 
-**Live demo:** _add your deployed URL here after Step 2 below_
+**Live demo:** [Medical Insurance Charge Estimator](https://insurance-charge-estimator-kgum.onrender.com)
 
 ## Stack
 
