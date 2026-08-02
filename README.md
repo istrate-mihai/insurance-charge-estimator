@@ -5,6 +5,8 @@ patient attributes, served through a FastAPI backend with a small web UI.
 
 **Live demo:** [Medical Insurance Charge Estimator](https://insurance-charge-estimator-kgum.onrender.com)
 
+![Medical Insurance Charge Estimator](./docs/cover/cover.png)
+
 ## Stack
 
 - **Model:** scikit-learn `Pipeline` — `ColumnTransformer` (StandardScaler +
