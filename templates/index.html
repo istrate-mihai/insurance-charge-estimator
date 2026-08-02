@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insurance Charge Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-deep: #101c30;
+    --navy: #16233a;
+    --navy-light: #1f3050;
+    --ivory: #f2ecdf;
+    --ivory-dim: #cfc8b8;
+    --gold: #cf9d4f;
+    --gold-bright: #e6b866;
+    --rule: #3a4a68;
+    --ok: #7fae7a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--navy-deep);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(207,157,79,0.07), transparent 55%);
+    color: var(--ivory);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 3.5rem 1.5rem 5rem;
+  }
+
+  .page {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 0.6rem;
+  }
+
+  h1 {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 600;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    margin: 0 0 0.4rem;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    color: var(--ivory-dim);
+    font-size: 0.95rem;
+    margin: 0 0 2.5rem;
+    max-width: 46ch;
+  }
+
+  .ledger {
+    background: var(--navy);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .ledger::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), transparent 70%);
+    border-radius: 4px 4px 0 0;
+  }
+
+  form { padding: 2rem 2rem 1.5rem; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .field { margin-bottom: 1.4rem; }
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    margin-bottom: 0.5rem;
+  }
+
+  label .val {
+    color: var(--gold-bright);
+    font-size: 0.78rem;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--gold);
+    height: 4px;
+    background: var(--navy-light);
+  }
+
+  input[type="number"], select {
+    width: 100%;
+    background: var(--navy-light);
+    border: 1px solid var(--rule);
+    color: var(--ivory);
+    padding: 0.65rem 0.75rem;
+    border-radius: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.95rem;
+    transition: border-color 0.15s ease;
+  }
+
+  input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  select { appearance: none; cursor: pointer; }
+
+  .toggle-group {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .toggle-group button {
+    flex: 1;
+    padding: 0.6rem;
+    background: var(--navy-light);
+    border: 1px solid var(--rule);
+    color: var(--ivory-dim);
+    border-radius: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .toggle-group button.active {
+    background: rgba(207,157,79,0.14);
+    border-color: var(--gold);
+    color: var(--gold-bright);
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px dashed var(--rule);
+    margin: 0 2rem;
+  }
+
+  .submit-row { padding: 1.5rem 2rem 2rem; }
+
+  button.submit {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--gold);
+    color: var(--navy-deep);
+    border: none;
+    border-radius: 3px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  button.submit:hover { background: var(--gold-bright); }
+  button.submit:disabled { opacity: 0.6; cursor: wait; }
+
+  .result {
+    margin-top: 1.5rem;
+    padding: 1.4rem 1.6rem;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    display: none;
+  }
+
+  .result.show { display: block; }
+  .result.ok { border-color: var(--ok); background: rgba(127,174,122,0.08); }
+  .result.err { border-color: #b8695f; background: rgba(184,105,95,0.08); }
+
+  .result .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    margin-bottom: 0.35rem;
+  }
+
+  .result .amount {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--ivory);
+  }
+
+  .result.err .amount { font-size: 1rem; color: #d99b93; font-family: 'Inter', sans-serif; }
+
+  .foot {
+    margin-top: 2rem;
+    font-size: 0.78rem;
+    color: var(--ivory-dim);
+    text-align: center;
+  }
+
+  .foot a { color: var(--gold); text-decoration: none; }
+  .foot a:hover { text-decoration: underline; }
+
+  @media (max-width: 520px) {
+    .row { grid-template-columns: 1fr; }
+    form { padding: 1.5rem 1.25rem; }
+    .divider { margin: 0 1.25rem; }
+    .submit-row { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <p class="eyebrow">Actuarial estimate &middot; RandomForest, tuned</p>
+    <h1>Medical Insurance Charge Estimator</h1>
+    <p class="sub">Enter a patient profile below. The estimate is produced by a model trained on 1,338 historical policy records — not a quote, a data-driven approximation.</p>
+
+    <div class="ledger">
+      <form id="predict-form">
+        <div class="row">
+          <div class="field">
+            <label>Age <span class="val" id="age-val">35</span></label>
+            <input type="range" name="age" id="age" min="18" max="100" value="35">
+          </div>
+          <div class="field">
+            <label>BMI <span class="val" id="bmi-val">28.5</span></label>
+            <input type="range" name="bmi" id="bmi" min="10" max="60" step="0.1" value="28.5">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Sex</label>
+            <select name="sex" id="sex">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Children</label>
+            <select name="children" id="children">
+              <option>0</option><option>1</option><option selected>2</option>
+              <option>3</option><option>4</option><option>5</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label>Smoker</label>
+          <div class="toggle-group" id="smoker-toggle">
+            <button type="button" data-val="no" class="active">No</button>
+            <button type="button" data-val="yes">Yes</button>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label>Region</label>
+          <select name="region" id="region">
+            <option value="northeast">Northeast</option>
+            <option value="northwest">Northwest</option>
+            <option value="southeast">Southeast</option>
+            <option value="southwest">Southwest</option>
+          </select>
+        </div>
+      </form>
+
+      <hr class="divider">
+
+      <div class="submit-row">
+        <button type="submit" form="predict-form" class="submit" id="submit-btn">Estimate charges</button>
+        <div class="result" id="result">
+          <div class="label" id="result-label">Estimated annual charges</div>
+          <div class="amount" id="result-amount"></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="foot">Trained on the <a href="https://www.kaggle.com/datasets/mirichoi0218/insurance" target="_blank" rel="noopener">Medical Cost Personal Datasets</a> &middot; FastAPI + scikit-learn</p>
+  </div>
+
+<script>
+  const ageInput = document.getElementById("age");
+  const bmiInput = document.getElementById("bmi");
+  document.getElementById("age-val").textContent = ageInput.value;
+  document.getElementById("bmi-val").textContent = bmiInput.value;
+  ageInput.addEventListener("input", () => document.getElementById("age-val").textContent = ageInput.value);
+  bmiInput.addEventListener("input", () => document.getElementById("bmi-val").textContent = bmiInput.value);
+
+  let smoker = "no";
+  const toggleBtns = document.querySelectorAll("#smoker-toggle button");
+  toggleBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      toggleBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      smoker = btn.dataset.val;
+    });
+  });
+
+  const form = document.getElementById("predict-form");
+  const result = document.getElementById("result");
+  const resultLabel = document.getElementById("result-label");
+  const resultAmount = document.getElementById("result-amount");
+  const submitBtn = document.getElementById("submit-btn");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const payload = {
+      age: parseInt(ageInput.value, 10),
+      sex: document.getElementById("sex").value,
+      bmi: parseFloat(bmiInput.value),
+      children: parseInt(document.getElementById("children").value, 10),
+      smoker: smoker,
+      region: document.getElementById("region").value,
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Calculating\u2026";
+    result.className = "result show";
+    resultLabel.textContent = "Estimated annual charges";
+    resultAmount.textContent = "\u2014";
+
+    try {
+      const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.detail?.[0]?.msg || err.detail || "Request failed");
+      }
+
+      const { predicted_charges } = await response.json();
+      result.className = "result show ok";
+      resultLabel.textContent = "Estimated annual charges";
+      resultAmount.textContent = "$" + predicted_charges.toLocaleString(undefined, { minimumFractionDigits: 2 });
+    } catch (e) {
+      result.className = "result show err";
+      resultLabel.textContent = "Could not estimate";
+      resultAmount.textContent = e.message;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Estimate charges";
+    }
+  });
+</script>
+</body>
+</html>
